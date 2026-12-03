@@ -37,6 +37,11 @@ header .btn{padding:9px 15px;font-size:13px}
 @keyframes float{50%{transform:translate(-30px,40px) scale(1.15)}}
 .scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--l),transparent);opacity:.5;animation:scan 5s linear infinite;top:0}
 @keyframes scan{to{top:100%}}
+
+.hbike{--w:min(66vw,440px);position:absolute;right:-4vw;top:calc(70px + 9vh);width:var(--w);height:calc(var(--w)*.62);z-index:1;pointer-events:none;opacity:0;background:url(img/spin/sg-2.jpg) 0 calc(var(--w)*-.91)/100% auto no-repeat;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent 100%);mask-image:radial-gradient(closest-side,#000 55%,transparent 100%);filter:drop-shadow(0 0 22px #a2e93466);transform:translateX(70%) scale(.8);animation:hin 1.4s .2s cubic-bezier(.16,.9,.25,1) forwards,hfl 6s 1.7s ease-in-out infinite}
+@keyframes hin{to{opacity:.95;transform:none}}
+@keyframes hfl{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.hbike{animation:none;opacity:.95;transform:none}}
 .hero .wrap{position:relative;z-index:2}
 .tag{display:inline-flex;align-items:center;gap:8px;color:var(--l);font-size:12px;letter-spacing:.2em;text-transform:uppercase;border:1px solid #a2e93455;padding:6px 12px;border-radius:999px;margin-bottom:20px}
 .tag:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--l);box-shadow:0 0 10px var(--l);animation:pulse 1.6s infinite}
@@ -167,7 +172,7 @@ footer .flogo{height:56px;margin-bottom:16px}
 </header>
 
 <main id="top">
-<div class="hero"><div class="floor"></div><div class="orb o1"></div><div class="orb o2"></div><div class="scan"></div><div class="wrap">
+<div class="hero"><div class="floor"></div><div class="orb o1"></div><div class="orb o2"></div><div class="scan"></div><div class="hbike" aria-hidden="true"></div><div class="wrap">
 <span class="tag">Ipanema · Barra · Niterói</span>
 <h1><span><i>Mobilidade</i></span><span><i>que <em>move</em></i></span><span><i>você.</i></span></h1>
 <p class="lead">Bikes elétricas para o seu dia a dia no Rio. Venha fazer um test ride em uma das nossas lojas e escolha a sua.</p>
