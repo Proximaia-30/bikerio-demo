@@ -119,6 +119,13 @@ h3{font-size:clamp(30px,7vw,52px);letter-spacing:-.03em;line-height:1.02;margin:
 .card li:before{content:"⚡";color:var(--l);font-size:11px;margin-top:3px}
 .price{font-size:13px;color:var(--m);margin-top:12px}
 .card .btn{margin-top:12px;align-self:flex-start;padding:10px 16px;font-size:13px}
+.card .ph.spin{position:relative;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.card .ph.spin:active{cursor:grabbing}
+.card .ph.spin img{position:absolute;inset:0;object-position:50% 85%;animation:none;opacity:0;-webkit-user-drag:none;pointer-events:none}
+.card .ph.spin img.on{opacity:1}
+.card .ph .hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;letter-spacing:.02em;color:#101110;background:var(--l);padding:7px 13px;border-radius:99px;box-shadow:0 0 18px #a2e93466;pointer-events:none;transition:opacity .5s}
+.card .ph .hint svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2}
+.card .ph.spin.used .hint{opacity:0}
 .note{color:var(--m);font-size:12px;margin-top:2px}
 /* servicos */
 .srv{display:grid;gap:12px;grid-template-columns:1fr 1fr}
@@ -205,7 +212,7 @@ footer .flogo{height:56px;margin-bottom:16px}
 <section class="s"><div class="wrap">
 <span class="k rv">Catálogo</span><h3 class="rv">Modelos que a<br>Bike Rio posta</h3>
 <div class="car" id="car">
-<div class="card"><div class="in"><div class="ph"><img src="img/streetgoo.jpg" alt="Street Goo" loading="lazy"></div><h4>Street Goo</h4>
+<div class="card"><div class="in"><div class="ph spin" data-spin="8" aria-label="Street Goo em 360°, arraste para girar"><img src="img/spin/sg-0.jpg" alt="Street Goo, ângulo 1 de 8" loading="lazy" draggable="false"><img src="img/spin/sg-1.jpg" alt="Street Goo, ângulo 2 de 8" loading="lazy" draggable="false"><img src="img/spin/sg-2.jpg" alt="Street Goo, ângulo 3 de 8" loading="lazy" draggable="false"><img src="img/spin/sg-3.jpg" alt="Street Goo, ângulo 4 de 8" loading="lazy" draggable="false"><img src="img/spin/sg-4.jpg" alt="Street Goo, ângulo 5 de 8" loading="lazy" draggable="false"><img src="img/spin/sg-5.jpg" alt="Street Goo, ângulo 6 de 8" loading="lazy" draggable="false"><img src="img/spin/sg-6.jpg" alt="Street Goo, ângulo 7 de 8" loading="lazy" draggable="false"><img src="img/spin/sg-7.jpg" alt="Street Goo, ângulo 8 de 8" loading="lazy" draggable="false"><span class="hint"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2M18.5 2v4h-4M5.5 22v-4h4"/></svg>Arraste para girar 360°</span></div><h4>Street Goo</h4>
 <div class="g"><div>Motor <b>750W</b><i><u style="--w:58%"></u></i></div><div>Autonomia <b>70 km</b><i><u style="--w:58%"></u></i></div></div>
 <div class="price">Preço sob consulta</div><a class="btn" href="https://wa.me/5521986508379?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20a%20Street%20Goo." target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><use href="#wa"/></svg>Consultar</a></div></div>
 <div class="card"><div class="in"><div class="ghost">A9</div><h4>A9</h4>
@@ -299,5 +306,17 @@ bike.addEventListener('load',()=>{size();draw()});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(e.target.classList.contains('card'))e.target.classList.add('in-v');io.unobserve(e.target)}}),{threshold:.15});
 document.querySelectorAll('.rv,.card').forEach((el,k)=>{el.style.transitionDelay=el.classList.contains('rv')?((k%3)*90)+'ms':'0ms';io.observe(el)});
 document.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n,s=el.dataset.s||'';let v=0;const t=setInterval(()=>{v++;el.textContent=v+s;if(v>=n)clearInterval(t)},90)});
+
+// giro 360 no catalogo (arraste; mistura de quadros vizinhos)
+document.querySelectorAll('.ph.spin').forEach(box=>{
+ const im=[...box.querySelectorAll('img')],n=im.length;let pos=0,drag=false,sx=0,sp=0,auto=true,vis=false;
+ const set=p=>{pos=((p%n)+n)%n;const i=Math.floor(pos),f0=pos-i,f=Math.min(1,Math.max(0,(f0-.38)/.24)),j=(i+1)%n;im.forEach((m,k)=>{m.style.opacity=k===i?1:(k===j?f:0);m.style.zIndex=k===j?2:1});};
+ set(0);
+ new IntersectionObserver(e=>{vis=e[0].isIntersecting},{threshold:.3}).observe(box);
+ box.addEventListener('pointerdown',e=>{drag=true;auto=false;sx=e.clientX;sp=pos;box.classList.add('used');box.setPointerCapture(e.pointerId)});
+ box.addEventListener('pointermove',e=>{if(!drag)return;set(sp-(e.clientX-sx)/(box.clientWidth/n*1.6)*1)});
+ const up=()=>{drag=false};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+ let last=0;(function tick(t){if(auto&&vis&&t-last>30){last=t;set(pos+.012)}requestAnimationFrame(tick)})(0);
+});
 </script>
 </body></html>
